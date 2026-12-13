@@ -135,7 +135,7 @@ function home() {
   h += `<div class="card"><h2>📄 Fiches & conseils</h2>
   ${Object.entries(DB.pages).map(([id, p]) => `<button class="btn sec" onclick="pageView('${id}')">${p.title}</button>`).join('')}
   </div>
-  <div class="foot">Progression sauvegardée sur cet appareil. <a href="#" onclick="if(confirm('Effacer toute ta progression ?')){S=fresh();save();home();}return false;">Réinitialiser</a></div>`;
+  <div class="foot">Progression sauvegardée sur cet appareil. <a href="#" onclick="if(this.dataset.ok){S=fresh();save();home();}else{this.dataset.ok=1;this.textContent='Clique encore pour tout effacer';}return false;">Réinitialiser</a></div>`;
   H(h);
 }
 function pageView(id) { const p = DB.pages[id]; H(topbar(p.title) + `<div class="card lesson">${p.html}</div><button class="btn big" onclick="home()">← Retour à l’accueil</button>`); }
@@ -324,7 +324,7 @@ function renderQ(q, el, cb, opts = {}) {
     q.pairs.forEach((p, i) => { ia.insertAdjacentHTML('beforeend', `<div class="row" data-i="${i}"><div class="lft">${p[0]}</div><select class="sel"><option value="">— choisir —</option>${rights.map(r => `<option>${esc(r)}</option>`).join('')}</select></div>`); });
     const v = document.createElement('button'); v.className = 'btn'; v.textContent = 'Valider'; ia.appendChild(v);
     v.onclick = () => {
-      const rows = [...ia.querySelectorAll('.row')]; if (rows.some(r => !r.querySelector('select').value)) { alert('Associe chaque ligne avant de valider 🙂'); return; }
+      const rows = [...ia.querySelectorAll('.row')]; if (rows.some(r => !r.querySelector('select').value)) { warnMsg(ia, 'Associe chaque ligne avant de valider 🙂'); return; }
       let ok = true; rows.forEach((r, i) => { const g = r.querySelector('select').value.trim() === q.pairs[i][1].trim(); r.classList.add(g ? 'good' : 'bad'); if (!g) ok = false; });
       finish(ok, '<br>' + q.pairs.map(p => `• ${p[0]} → <b>${p[1]}</b>`).join('<br>'));
     };
@@ -335,7 +335,8 @@ function renderQ(q, el, cb, opts = {}) {
     const draw = () => { pool.innerHTML = ''; items.forEach(i => { const b = document.createElement('button'); b.className = 'chip' + (seq.includes(i) ? ' used' : ''); b.innerHTML = q.items[i]; b.disabled = seq.includes(i) || done; b.onclick = () => { seq.push(i); draw(); }; pool.appendChild(b); }); sq.innerHTML = seq.map((i, k) => `<span class="chip">${k + 1}. ${q.items[i]}</span>`).join(' '); };
     draw();
     ia.querySelector('#clr').onclick = () => { seq.length = 0; draw(); };
-    ia.querySelector('#vld').onclick = () => { if (seq.length < q.items.length) { alert('Place toutes les étapes 🙂'); return; } const ok = seq.every((x, k) => x === k); finish(ok, '<br>' + q.items.map((x, k) => `${k + 1}. ${x}`).join('<br>')); };
+    ia.querySelector('#vld').onclick = () => { if (seq.length < q.items.length) { warnMsg(ia, 'Place toutes les étapes 🙂'); return; } const ok = seq.every((x, k) => x === k); finish(ok, '<br>' + q.items.map((x, k) => `${k + 1}. ${x}`).join('<br>')); };
   }
 }
+function warnMsg(el, t) { let w = el.querySelector('.hint.w'); if (!w) { w = document.createElement('div'); w.className = 'hint w'; el.appendChild(w); } w.textContent = t; }
 function start() { home(); }
